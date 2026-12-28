@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>[hidden]{display:none!important}</style>
+<title>Resep Hemat Dud</title>
+<meta name="claude:search" content="Buku resep masakan rumahan hemat berbahasa Indonesia. Cari atau pilih jenis masakan, lalu baca bahan dan langkahnya. Gaya Y2K untuk HP.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Bungee&display=swap">
+<style>
+/* y2k: daftar resep, detail satu halaman */
+*{box-sizing:border-box}
+:root{color-scheme:light}
+body{margin:0;background:linear-gradient(160deg,#b9f1ff,#d9c8ff 45%,#ffc3ec) fixed #c9d8ff;color:#1d1660;font:500 16px/1.5 "Chakra Petch",system-ui,sans-serif;padding:0 16px}
+main{max-width:520px;margin:auto;padding-block:24px}
+h1{font:400 1.8rem/1.15 Bungee,system-ui,sans-serif;margin:0 0 14px}
+input{width:100%;min-height:46px;border:2px solid #1d1660;border-radius:12px;padding:8px 12px;font:inherit;background:#fff;color:#1d1660}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+button{font:700 1rem "Chakra Petch",system-ui,sans-serif;border:2px solid #1d1660;border-radius:99px;background:#fff;color:#1d1660;min-height:40px;padding:4px 14px;box-shadow:0 3px 0 #1d1660;cursor:pointer}
+button[aria-pressed=true]{background:#d1129b;color:#fff}
+.card,.box{display:block;width:100%;text-align:left;background:#fffffff0;border:2px solid #1d1660;border-radius:12px;box-shadow:4px 4px 0 #6f5bd6;padding:12px 14px;margin-bottom:12px}
+small{display:block;font-weight:500}
+li{margin-bottom:6px}
+</style>
+<main>
+<section id="home">
+<h1>Resep Hemat ✦</h1>
+<input id="q" type="search" placeholder="Cari masakan atau bahan" aria-label="Cari">
+<div class="tabs" id="tabs"></div>
+<div id="list"></div>
+</section>
+<section id="detail" hidden></section>
+</main>
+<script>
+// [nama, jenis, menit, porsi, bahan, langkah]
+const R=[
+["Telur balado","Telur",30,4,"4 telur;6 cabai merah;4 bawang merah;2 bawang putih;1 tomat;garam, gula, minyak","Rebus telur 10-12 menit, kupas, goreng sebentar.;Ulek kasar cabai, bawang, tomat.;Tumis sampai matang dan harum, bumbui.;Masukkan telur, aduk."],
+["Telur dadar tebal","Telur",15,3,"3 telur;2 sdm tepung terigu;2 sdm air;1 daun bawang;garam, minyak","Kocok tepung dan air sampai halus.;Tambahkan telur, daun bawang, garam.;Dadar dengan api kecil, tutup wajan.;Balik, masak sampai tengahnya matang."],
+["Orek tempe","Tahu tempe",25,4,"1 papan tempe;3 bawang merah;2 bawang putih;2 cabai;2 sdm kecap manis;garam, minyak","Potong kecil tempe, goreng setengah kering.;Tumis bawang dan cabai.;Masukkan kecap dan sedikit air.;Masukkan tempe, aduk sampai meresap."],
+["Tahu kecap","Tahu tempe",20,3,"6 tahu;4 bawang merah;2 bawang putih;3 sdm kecap manis;100 ml air;garam, minyak","Goreng tahu sampai berkulit.;Tumis bawang sampai harum.;Tambah air, kecap, garam.;Masukkan tahu, masak sampai kuah menyusut."],
+["Tempe mendoan","Tahu tempe",20,4,"1 papan tempe;100 g terigu;1 sdm tepung beras;1 daun bawang;bawang putih, ketumbar, garam;150 ml air;minyak","Iris tipis tempe.;Aduk tepung, bumbu halus, air, daun bawang.;Celup tempe.;Goreng sebentar di minyak panas."],
+["Sayur sop","Sayur",30,4,"2 wortel;2 kentang;1/4 kol;daun bawang, seledri;3 bawang putih;1 liter air;garam, merica","Didihkan air.;Tumis bawang putih, masukkan ke air.;Masak wortel dan kentang sampai agak empuk.;Masukkan kol dan daun, bumbui."],
+["Sayur bening bayam","Sayur",15,4,"1 ikat bayam;1 jagung manis;3 bawang merah;800 ml air;garam, gula","Didihkan air dengan irisan bawang.;Masak jagung sampai empuk.;Masukkan bayam 1-2 menit.;Bumbui, sajikan segera."],
+["Tumis kangkung","Sayur",10,3,"1 ikat kangkung;3 bawang merah;2 bawang putih;3 cabai;1 sdm saus tiram;minyak, garam","Cuci dan potong kangkung.;Tumis bawang dan cabai.;Masukkan batang dulu, lalu daun.;Tambah saus tiram, masak sebentar dengan api besar."],
+["Sayur asem","Sayur",40,5,"1 jagung;5 kacang panjang;1 labu siam kecil;segenggam daun melinjo;2 sdm asam jawa;bawang, cabai, gula merah, garam;1,2 liter air","Didihkan air dengan bumbu iris atau halus.;Masak jagung dulu.;Masukkan labu dan kacang panjang.;Terakhir daun melinjo dan asam, koreksi rasa."],
+["Ayam kecap","Ayam",40,4,"500 g ayam;1 bawang bombai kecil;3 bawang putih;4 sdm kecap manis;200 ml air;garam, merica, minyak","Goreng ayam setengah matang.;Tumis bawang.;Masukkan ayam, kecap, air, bumbu.;Masak sampai ayam matang sampai dalam dan kuah mengental."],
+["Ayam goreng ungkep","Ayam",50,4,"500 g ayam;bawang merah, bawang putih, kunyit, ketumbar;1 serai;2 daun salam;garam;300 ml air;minyak","Haluskan bumbu.;Ungkep ayam dengan bumbu dan air 30 menit.;Pastikan matang sampai dalam, tiriskan.;Goreng sampai kecokelatan."],
+["Nasi goreng kampung","Nasi mie",15,2,"2 piring nasi dingin;2 telur;3 bawang merah;2 bawang putih;cabai;kecap, garam, minyak","Ulek bawang dan cabai.;Tumis sampai harum.;Orak-arik telur.;Masukkan nasi, kecap, garam, aduk di api besar."],
+["Mie goreng sayur","Nasi mie",20,3,"200 g mie telur;sawi dan kol;1 telur;3 bawang putih;kecap manis, saus tiram;minyak","Rebus mie, tiriskan.;Tumis bawang, orak-arik telur.;Masukkan sayur.;Masukkan mie dan saus, aduk rata."],
+["Nasi liwet rice cooker","Nasi mie",45,4,"2 cup beras;4 bawang merah;2 bawang putih;1 serai;2 daun salam;30 g teri;garam, minyak","Tumis bawang, serai, salam.;Masukkan ke beras yang sudah dicuci.;Tambah air seperti biasa dan garam, masak.;Aduk dengan teri goreng."],
+["Sambal teri kacang","Lauk",25,6,"100 g teri;100 g kacang tanah;8 cabai;5 bawang merah;3 bawang putih;gula merah, garam, minyak","Goreng kacang dan teri terpisah.;Haluskan cabai dan bawang.;Tumis sampai matang, tambah gula.;Matikan api, campur kacang dan teri."],
+["Perkedel kentang","Lauk",40,6,"500 g kentang;1 telur;bawang goreng;daun seledri;garam, merica, minyak","Goreng atau kukus kentang sampai empuk, haluskan.;Campur bumbu dan seledri.;Bentuk bulat pipih.;Celup telur, goreng."],
+["Bakwan sayur","Camilan",25,5,"150 g terigu;1 wortel;kol;tauge;daun bawang;bawang putih, garam, merica;180 ml air;minyak","Iris semua sayur.;Aduk tepung, bumbu, air.;Campur sayur.;Goreng per sendok sampai renyah."],
+["Kolak pisang","Camilan",25,5,"6 pisang kepok;150 g gula merah;500 ml santan;500 ml air;2 daun pandan;sejumput garam","Rebus air, gula, pandan, saring.;Masukkan pisang, masak 5 menit.;Tuang santan dan garam.;Aduk pelan sampai mendidih."]];
+const $=id=>document.getElementById(id);let cat="Semua",pos=0;
+["Semua",...new Set(R.map(r=>r[1]))].forEach(c=>{const b=document.createElement("button");b.textContent=c;b.setAttribute("aria-pressed",c===cat);b.onclick=()=>{cat=c;[...$("tabs").children].forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};$("tabs").append(b)});
+function draw(){const q=$("q").value.toLowerCase();$("list").innerHTML=R.map((r,i)=>(cat==="Semua"||r[1]===cat)&&(r[0]+r[4]).toLowerCase().includes(q)?`<button class="card" data-i="${i}">${r[0]}<small>${r[1]} · ${r[2]} menit · ${r[3]} porsi</small></button>`:"").join("")||"<p>Nggak ketemu. Coba kata lain.</p>"}
+function show(){const m=location.hash.match(/^#r(\d+)$/),r=m&&R[m[1]];
+$("home").hidden=!!r;$("detail").hidden=!r;
+if(r){$("detail").innerHTML=`<button id="back">← Semua resep</button><h1 style="margin-top:16px">${r[0]}</h1><p>${r[2]} menit · ${r[3]} porsi</p><div class="box"><strong>Bahan</strong><ul>${r[4].split(";").map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="box"><strong>Cara masak</strong><ol>${r[5].split(";").map(x=>`<li>${x}</li>`).join("")}</ol></div>`;$("back").onclick=()=>history.back();scrollTo(0,0)}else scrollTo(0,pos)}
+$("list").onclick=e=>{const b=e.target.closest("[data-i]");if(b){pos=scrollY;location.hash="r"+b.dataset.i}};
+$("q").oninput=draw;onhashchange=show;draw();show();
+</script>
